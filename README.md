@@ -1,0 +1,56 @@
+# Terraform Libvirt
+
+This project provides Terraform configuration for managing libvirt resources.
+
+The setup uses local state only and does not include a remote state backend. As a result, Terraform should be run from a single, consistent host where the state file is stored.
+
+**Note**: This behavior is not mentioned in the official documentation, but in my environment remote `libvirt` connections over SSH required `?no_verify=1`. This may be environment-specific, but is documented here to avoid confusion later.
+
+Example:
+```text
+qemu+ssh://user@host/system?no_verify=1
+```
+
+## Provider - `dmacvicar/libvirt`
+
+[Terraform Docs](https://registry.terraform.io/providers/dmacvicar/libvirt/latest/docs)
+
+[Provider GitHub](https://github.com/dmacvicar/terraform-provider-libvirt) Leave a star 🌟
+
+## Resources
+
+### Pools
+
+Storage pools are used to manage and organize disk resources in `libvirt`. This setup defines three separate pools: one for base backing images, one for cloud-init volumes, and one for virtual machine disks that are created using backing images.
+
+**Note**: While undocumented, using numeric UID/GID values (as strings) for `owner` and `group` works in my setup. For example, `owner = "0"` and `group = "123"` behaves the same as `chown root:libvirt /path/to/pool`.
+
+### Networks
+
+Libvirt networks control VM connectivity and are intentionally kept simple in this setup. Networks can operate in `nat`, `route`, `bridge`, or `private` (isolated) modes. [libvirt docs](https://libvirt.org/formatnetwork.html#connectivity)
+
+#### DNS, domain, and IPs
+
+- DNS is optional per network
+- Domains default to `<network>.homelab`
+- One IPv4 subnet per network
+- DHCP is only configured when ranges are provided
+
+#### Design goal
+
+This setup prioritizes clarity and predictability over advanced networking. The intent is to understand libvirt behavior and manage servers from a developer’s perspective, not to build production-grade networks.
+
+### Cloudinit
+
+Terraform creates the cloud-init disk on the machine running Terraform. To attach it to a remote libvirt VM, you must create a `libvirt_volume` based on that disk. Attach it to the VM to set hostname, users, SSH keys, etc. Use template variables for flexibility; cloud-init volumes must be raw, not QCOW2.
+
+
+### Volumes
+
+This module handles three types of volumes:
+
+- **Cloud-init volumes** – raw disks generated locally by Terraform for VM initialization.
+- **Base image volumes** – QCOW2 images downloaded or imported as a starting point for VMs.
+- **VM volumes with backing stores** – QCOW2 disks based on a base image, supporting copy-on-write and snapshots.
+
+All volumes are created via Terraform and can be attached to VMs.
