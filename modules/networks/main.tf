@@ -24,7 +24,14 @@ resource "libvirt_network" "networks" {
         address = each.value.ipv4.address
         netmask = each.value.ipv4.netmask
       },
-      length(each.value.dhcp_ranges) > 0 ? { dhcp = { ranges = each.value.dhcp_ranges } } : {}
+      length(each.value.dhcp_ranges) > 0 ?
+      {
+        dhcp = {
+          ranges = each.value.dhcp_ranges
+          hosts  = each.value.dhcp_hosts
+        }
+      } :
+      {}
     )
   ]
 }
