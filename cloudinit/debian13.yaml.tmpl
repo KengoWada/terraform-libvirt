@@ -1,6 +1,7 @@
 #cloud-config
 
 hostname: ${hostname}
+fqdn: ${hostname}.${domain}
 preserve_host_name: false
 manage_etc_hosts: true
 
