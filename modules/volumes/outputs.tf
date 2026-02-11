@@ -4,3 +4,10 @@ output "vm_volume_paths" {
     key => vm_volume.path
   }
 }
+
+output "cloudinit_volume_paths" {
+  value = {
+    for key, cloudinit_volume in libvirt_volume.cloudinit_volumes :
+    key => cloudinit_volume.path
+  }
+}
