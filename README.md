@@ -54,3 +54,22 @@ This module handles three types of volumes:
 - **VM volumes with backing stores** – QCOW2 disks based on a base image, supporting copy-on-write and snapshots.
 
 All volumes are created via Terraform and can be attached to VMs.
+
+### Domains
+
+The Domains module defines virtual machines in libvirt. A domain represents a complete VM configuration including CPU, memory, disks, network interfaces, firmware, and optional guest agent integration.
+
+This setup is designed specifically for cloud images, where initialization is handled exclusively through cloud-init. As a result, every VM requires a cloud-init disk.
+
+#### VM Definition
+
+Each VM (domain) is defined declaratively and may include:
+
+- Memory allocation
+- vCPU count
+- Firmware configuration (BIOS or UEFI)
+- Root disk (backed by a base image)
+- cloud-init disk
+- One or more network interfaces
+- Optional QEMU guest agent support
+- VMs are created from QCOW2 backing images to allow efficient cloning and snapshot support.
