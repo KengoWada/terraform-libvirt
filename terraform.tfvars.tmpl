@@ -1,0 +1,88 @@
+libvirt_uri = "qemu+ssh://user@host/system"
+
+volume_pools = {
+  base_images = {
+    name        = "base_images"
+    path        = "/path/to/base_images"
+    mode        = "0755"
+    owner       = "0"
+    owner_group = "0"
+  }
+
+  vm_volumes = {
+    name        = "vm_volumes"
+    path        = "/path/to/vm_volumes"
+    mode        = "0755"
+    owner       = "0"
+    owner_group = "0"
+  }
+
+  cloudinit = {
+    name        = "cloudinit"
+    path        = "/path/to/cloudinit"
+    mode        = "0755"
+    owner       = "0"
+    owner_group = "0"
+  }
+}
+
+networks = {
+  skynet = {
+    name = "skynet"
+    mode = "nat"
+
+    ipv4 = {
+      address = "10.10.10.0"
+    }
+
+    dhcp_ranges = [{ start : "10.10.10.125", end : "10.10.10.254" }]
+  }
+}
+
+base_images = {
+  debian13 = {
+    name       = "debian13"
+    image_path = "/path/to/debian_13.qcow2"
+  }
+}
+
+nodes = {
+  bumblebee = {
+    name = "bumblebee"
+    memory = {
+      capacity = 2048
+    }
+
+    os = {
+      firmware    = "efi"
+      loader      = "/usr/share/OVMF/OVMF_CODE_4M.fd"
+      loader_type = "pflash"
+    }
+
+    vcpu = 2
+
+    cloudinit = {
+      template_file_path = "/path/to/debian13.yaml.tmpl"
+      template_data = {
+        hostname     = "autobots"
+        username     = "bumblebee"
+        user_ssh_key = "<bumblebee-key>"
+      }
+    }
+
+    vm_volume = {
+      capacity   = 20
+      base_image = "debian13"
+    }
+
+    primary_network = "skynet"
+    networks = [
+      {
+        name       = "skynet"
+        mode       = "nat"
+        macaddress = "02:cc:d5:cf:f2:b2"
+        ip         = "10.10.10.10"
+      }
+    ]
+  }
+}
