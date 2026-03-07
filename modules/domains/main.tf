@@ -21,7 +21,13 @@ resource "libvirt_domain" "vm" {
     loader       = var.os.loader
     loader_type  = var.os.loader_type
     boot_devices = var.os.boot_devices
+
+    nv_ram = {
+      nv_ram   = var.os.nv_ram_dest
+      template = var.os.nv_ram_template
+    }
   }
+
 
   devices = {
     disks = [

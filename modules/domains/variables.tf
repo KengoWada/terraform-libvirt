@@ -33,6 +33,9 @@ variable "os" {
     loader       = optional(string, null)
     loader_type  = optional(string, null)
     boot_devices = optional(list(map(any)), [{ dev = "hd" }])
+
+    nv_ram_template = optional(string, "/usr/share/OVMF/OVMF_VARS_4M.fd") # This assumes a Debian host
+    nv_ram_dest     = optional(string, "/var/lib/libvirt/qemu/nvram/uefi-vm.fd")
   })
 }
 
