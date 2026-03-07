@@ -47,8 +47,8 @@ variable "root_disk" {
 variable "cloud_init_disk" {
   type = object({
     path = string
-    bus  = optional(string, "scsi")
-    dev  = optional(string, "sdb")
+    bus  = optional(string, "sata")
+    dev  = optional(string, "sda")
   })
 }
 
