@@ -53,6 +53,8 @@ variable "cloud_init_disk" {
     bus  = optional(string, "sata")
     dev  = optional(string, "sda")
   })
+
+  default = null
 }
 
 variable "interfaces" {

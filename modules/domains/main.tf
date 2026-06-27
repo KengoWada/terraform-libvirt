@@ -12,6 +12,10 @@ resource "libvirt_domain" "vm" {
     acpi = var.os.firmware == "efi"
   }
 
+  cpu = {
+    mode = "host-passthrough"
+  }
+
   os = {
     type         = var.os.type
     type_arch    = var.os.type_arch
@@ -30,46 +34,49 @@ resource "libvirt_domain" "vm" {
 
 
   devices = {
-    disks = [
-      {
-        source = {
-          file = {
-            file = var.root_disk.path
+    disks = concat(
+      [
+        {
+          source = {
+            file = {
+              file = var.root_disk.path
+            }
+          }
+
+          driver = {
+            name    = "qemu"
+            type    = "qcow2"
+            discard = "unmap"
+          }
+
+          target = {
+            dev = var.root_disk.dev
+            bus = var.root_disk.bus
           }
         }
+      ],
+      var.cloud_init_disk != null ? [
+        {
+          source = {
+            file = {
+              file = var.cloud_init_disk.path
+            }
+          }
 
-        driver = {
-          name    = "qemu"
-          type    = "qcow2"
-          discard = "unmap"
-        }
+          device = "cdrom"
 
-        target = {
-          dev = var.root_disk.dev
-          bus = var.root_disk.bus
-        }
-      },
+          driver = {
+            name = "qemu"
+            type = "raw"
+          }
 
-      {
-        source = {
-          file = {
-            file = var.cloud_init_disk.path
+          target = {
+            dev = var.cloud_init_disk.dev
+            bus = var.cloud_init_disk.bus
           }
         }
-
-        device = "cdrom"
-
-        driver = {
-          name = "qemu"
-          type = "raw"
-        }
-
-        target = {
-          dev = var.cloud_init_disk.dev
-          bus = var.cloud_init_disk.bus
-        }
-      }
-    ]
+      ] : []
+    )
 
     interfaces = local.libvirt_interfaces
 
