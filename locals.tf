@@ -9,7 +9,7 @@ locals {
           mac = network.macaddress
           ip  = network.ip
         }
-        if network.name == net_name
+        if network.name == net_name && network.mode == "nat" && network.name != "default" && network.macaddress != null && network.ip != null
       ]
     ])
   }
@@ -33,10 +33,11 @@ locals {
         { domain = module.networks.network_names[node.primary_network].domain }
       )
     }
+    if node.cloudinit != null
   }
 
   cloudinit_volumes = {
-    for key, node in var.nodes :
+    for key, cloudinit_disk in local.cloudinit_disks :
     key => {
       name = "${key}_cloudinit"
       pool = module.pools.libvirt_pools["cloudinit"].name
@@ -67,15 +68,18 @@ locals {
         path = module.volumes.vm_volume_paths[key]
       }
 
-      cloud_init_disk = {
-        path = module.volumes.cloudinit_volume_paths[key]
-      }
+      cloud_init_disk = try(
+        {
+          path = module.volumes.cloudinit_volume_paths[key]
+        },
+        null
+      )
 
       interfaces = [
         for network in node.networks :
         {
           mode         = network.mode
-          network_name = network.mode == "nat" ? module.networks.network_names[network.name].name : network.name
+          network_name = network.mode == "nat" && network.name != "default" ? module.networks.network_names[network.name].name : network.name
           macaddress   = network.macaddress
         }
       ]

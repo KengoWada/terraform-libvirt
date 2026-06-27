@@ -98,10 +98,10 @@ variable "nodes" {
       boot_devices = optional(list(map(any)), [{ dev = "hd" }])
     })
 
-    cloudinit = object({
+    cloudinit = optional(object({
       template_file_path = string
       template_data      = map(any)
-    })
+    }), null)
 
     vm_volume = object({
       capacity   = number
