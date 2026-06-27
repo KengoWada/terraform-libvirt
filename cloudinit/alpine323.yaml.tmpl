@@ -1,0 +1,42 @@
+#cloud-config
+
+hostname: ${hostname}
+fqdn: ${hostname}.${domain}
+preserve_hostname: false
+manage_etc_hosts: true
+timezone: ${timezone}
+
+disable_root: true
+ssh_pwauth: false
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - qemu-guest-agent
+
+users:
+  - name: ${username}
+    shell: /bin/bash
+    groups: sudo
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${user_ssh_key}
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-hardening.conf
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      PermitRootLogin no
+      ChallengeResponseAuthentication no
+      UsePAM yes
+      MaxAuthTries 3
+      LoginGraceTime 20
+      AllowUsers ${username}
+
+runcmd:
+  - rc-service enable qemu-guest-agent
+  - rc-service start qemu-guest-agent
+  - rc-service reload ssh
