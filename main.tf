@@ -7,7 +7,6 @@ module "pools" {
 module "networks" {
   source = "./modules/networks"
 
-  # libvirt_networks = var.networks
   libvirt_networks = {
     for key, net in var.networks :
     key => merge(
