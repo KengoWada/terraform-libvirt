@@ -29,6 +29,14 @@ variable "volume_pools" {
     owner       = string
     owner_group = string
   }))
+
+  validation {
+    condition = alltrue([
+      for pool_name in ["base_images", "vm_volumes", "cloudinit"] :
+      contains(keys(var.volume_pools), pool_name)
+    ])
+    error_message = "volume_pools must include base_images, vm_volumes, and cloudinit entries."
+  }
 }
 
 variable "networks" {
@@ -66,6 +74,14 @@ variable "networks" {
       []
     )
   }))
+
+  validation {
+    condition = alltrue([
+      for _, network in var.networks :
+      contains(["nat", "route", "bridge", "private"], network.mode)
+    ])
+    error_message = "Network mode must be one of nat, route, bridge, or private."
+  }
 }
 
 
@@ -116,4 +132,40 @@ variable "nodes" {
       macaddress = optional(string)
     }))
   }))
+
+  validation {
+    condition = alltrue([
+      for _, node in var.nodes :
+      contains(keys(var.base_images), node.vm_volume.base_image)
+    ])
+    error_message = "Each node vm_volume.base_image must reference a key in base_images."
+  }
+
+  validation {
+    condition = alltrue([
+      for _, node in var.nodes :
+      contains(keys(var.networks), node.primary_network)
+    ])
+    error_message = "Each node primary_network must reference a key in networks."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for _, node in var.nodes : [
+        for network in node.networks :
+        network.name == "default" || contains(keys(var.networks), network.name)
+      ]
+    ]))
+    error_message = "Each node network must be default or reference a key in networks."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for _, node in var.nodes : [
+        for network in node.networks :
+        (network.ip == null && network.macaddress == null) || (network.ip != null && network.macaddress != null)
+      ]
+    ]))
+    error_message = "Static network reservations must set both ip and macaddress."
+  }
 }
