@@ -17,7 +17,7 @@ locals {
   base_images = {
     for key, base_image in var.base_images :
     key => {
-      name = key
+      name = base_image.name
       pool = module.pools.libvirt_pools["base_images"].name
       path = base_image.image_path
     }
@@ -39,7 +39,7 @@ locals {
   cloudinit_volumes = {
     for key, cloudinit_disk in local.cloudinit_disks :
     key => {
-      name = "${key}_cloudinit"
+      name = "${cloudinit_disk.name}_cloudinit"
       pool = module.pools.libvirt_pools["cloudinit"].name
       path = module.cloudinit.cloudinit_disk_paths[key].path
     }
@@ -48,7 +48,7 @@ locals {
   vm_volumes = {
     for key, node in var.nodes :
     key => {
-      name       = key
+      name       = node.name
       pool       = module.pools.libvirt_pools["vm_volumes"].name
       capacity   = node.vm_volume.capacity
       base_image = node.vm_volume.base_image
@@ -58,7 +58,7 @@ locals {
   vms = {
     for key, node in var.nodes :
     key => {
-      name    = key
+      name    = node.name
       memory  = node.memory
       vcpu    = node.vcpu
       running = node.running
