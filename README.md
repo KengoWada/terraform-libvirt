@@ -11,6 +11,51 @@ Example:
 qemu+ssh://user@host/system?no_verify=1
 ```
 
+## Getting started locally
+
+This project is designed to be bootstrapped with the repo's Makefile commands before you run Terraform directly.
+
+1. Copy the example values and update the libvirt URI and pool paths for your local environment:
+
+```bash
+cp terraform.tfvars.tmpl terraform.tfvars
+```
+
+2. Initialize the working directory and create the local folders used by the project:
+
+```bash
+make init
+```
+
+This creates the `.ssh` and `images` folders and runs `terraform init`.
+
+3. Generate a local SSH key for cloud-init and login usage:
+
+```bash
+make ssh-key ssh_key_comment="your-name@host" ssh_key_name="id_ed25519"
+```
+
+4. If the host server key is not already loaded into your SSH agent, add it before running Terraform:
+
+```bash
+ssh-add /path/to/.ssh/ssh-key-name
+```
+
+5. Download a base image if you need one for the VM templates:
+
+```bash
+make download-iso iso_name="debian_13.qcow2" iso_url="https://example.com/debian_13.qcow2"
+```
+
+6. After the values in `terraform.tfvars` match your libvirt host, continue with normal Terraform workflow:
+
+```bash
+terraform plan
+terraform apply
+```
+
+The Makefile is intended to handle the setup steps that are repeated across local runs, while the actual VM lifecycle remains managed by Terraform commands.
+
 ## Provider - `dmacvicar/libvirt`
 
 [Terraform Docs](https://registry.terraform.io/providers/dmacvicar/libvirt/latest/docs)
